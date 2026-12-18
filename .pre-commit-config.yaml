@@ -27,7 +27,7 @@ repos:
   hooks:
   - id: prettier
     additional_dependencies:
-    - prettier@^3.10.1
+    - prettier@^3.10.2
     - prettier-plugin-organize-imports@^4.3.0
     args:
     - --print-width=120
