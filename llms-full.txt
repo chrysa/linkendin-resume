@@ -10,6 +10,16 @@ linkendin-resume — Persuasive Online CV — technical digest
 .claude/
   agents/
     code-reviewer.md
+    general-backend-developer.md
+    general-code-quality-debugger.md
+    general-devops.md
+    general-frontend-developer.md
+    general-fullstack-developer.md
+    general-pm.md
+    general-qa.md
+    general-solution-architect.md
+    general-technical-project-lead.md
+    general-technical-writer.md
     infra-reviewer.md
     security-auditor.md
     test-runner.md
@@ -17,6 +27,21 @@ linkendin-resume — Persuasive Online CV — technical digest
     README.md
     ape-transform-v2.md
     ape_hook.py
+  commands/
+    adr-new.md
+    commit.md
+    custom-init.md
+    help-commands.md
+    issue.md
+    reviewpr.md
+    test.md
+    wf-bugfix.md
+    wf-decision.md
+    wf-feature.md
+    wf-fleet-sweep.md
+    wf-issue.md
+    wf-pr-review.md
+    wf-release-lib.md
   hooks/
     check-no-env-files.cjs
     circuit-breaker.cjs
@@ -53,6 +78,8 @@ linkendin-resume — Persuasive Online CV — technical digest
       scripts/
     clean-architecture/
       SKILL.md
+    cli/
+      SKILL.md
     commit/
       SKILL.md
     contract-testing/
@@ -83,6 +110,12 @@ linkendin-resume — Persuasive Online CV — technical digest
       SKILL.md
     issue/
       SKILL.md
+    plan-execute/
+      SKILL.md
+    plan-start/
+      SKILL.md
+    plan-validate/
+      SKILL.md
     plan/
       SKILL.md
     review-changes/
@@ -105,6 +138,15 @@ linkendin-resume — Persuasive Online CV — technical digest
       SKILL.md
     verification-loop/
       SKILL.md
+  workflows/
+    README.md
+    bugfix.js
+    feature.js
+    fleet-sweep.js
+    pr-review.js
+.codex/
+  rules/
+    prism-ai-lint.rules
 .csslintrc
 .dockerignore
 .editorconfig
@@ -164,12 +206,17 @@ CLAUDE.md
 CODEOWNERS
 CONTRIBUTING.md
 DECISIONS.md
+DESIGN.md
 DOCUMENTATION.md
 Dockerfile.test
 GitVersion.yml
 LICENSE
 Makefile
 README.md
+REQUIREMENTS.md
+REVIEW.md
+SECURITY.md
+TESTING.md
 app/
   .npmrc
   BRAND-BRIEF.md

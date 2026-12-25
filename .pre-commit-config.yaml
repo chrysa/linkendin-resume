@@ -27,7 +27,7 @@ repos:
     hooks:
       - id: prettier
         additional_dependencies:
-          - prettier@^3.9.10
+          - prettier@^3.10.1
           - prettier-plugin-organize-imports@^4.3.0
         args:
           - --print-width=120
@@ -59,7 +59,7 @@ repos:
       - id: no-console-warn
       - id: ts-unreachable-code
         additional_dependencies:
-          - tree-sitter>=0.26.0
+          - tree-sitter>=0.27.0
           - tree-sitter-typescript>=0.23.2
       - id: css-duplicate-property
       - id: import-no-relative-parent
@@ -96,7 +96,7 @@ repos:
       - id: python-dispatch-ladder
       - id: react-no-async-in-useeffect
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.4.0
+    rev: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages:
@@ -113,7 +113,7 @@ repos:
           - revert
           - ci
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.49.1
+    rev: v0.50.1
     hooks:
       - args:
           - --fix
