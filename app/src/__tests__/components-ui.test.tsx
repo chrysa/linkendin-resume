@@ -100,66 +100,6 @@ describe('ThemeToggle', () => {
   });
 });
 
-import { CustomCursor } from '@/components/ui/CustomCursor';
-
-describe('CustomCursor', () => {
-  beforeEach(() => {
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: (query: string) => ({
-        matches: false, // hover: none → false (so cursor is enabled)
-        media: query,
-        onchange: null,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        dispatchEvent: () => false,
-      }),
-    });
-  });
-
-  it('renders nothing initially (not visible until mousemove)', () => {
-    const { container } = render(React.createElement(CustomCursor));
-    // Before mousemove, cursor is hidden → null
-    expect(container.firstChild).toBeNull();
-  });
-
-  it('becomes visible after mousemove event', () => {
-    const { container } = render(React.createElement(CustomCursor));
-    fireEvent.mouseMove(window, { clientX: 100, clientY: 200 });
-    // After mousemove, cursor elements should be visible
-    expect(container.firstChild).not.toBeNull();
-  });
-
-  it('hides cursor on mouseleave document', () => {
-    const { container } = render(React.createElement(CustomCursor));
-    fireEvent.mouseMove(window, { clientX: 50, clientY: 50 });
-    expect(container.firstChild).not.toBeNull();
-    fireEvent.mouseLeave(document);
-    expect(container.firstChild).toBeNull();
-  });
-
-  it('skips cursor on touch devices (hover: none)', () => {
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: () => ({
-        matches: true,
-        media: '',
-        onchange: null,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        dispatchEvent: () => false,
-      }),
-    });
-    const { container } = render(React.createElement(CustomCursor));
-    fireEvent.mouseMove(window, { clientX: 100, clientY: 100 });
-    expect(container.firstChild).toBeNull();
-  });
-});
-
 describe('FloatingCTA visibility', () => {
   it('becomes visible after scroll past 70% of window height', () => {
     const onContactClick = vi.fn();

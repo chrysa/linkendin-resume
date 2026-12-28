@@ -3,15 +3,18 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import type { ContactFormData } from '@/types/github';
-import { GITHUB_CONFIG, CONTACT_CONFIG } from '@/data/profile';
+import { GITHUB_CONFIG, CONTACT_CONFIG, getProfile } from '@/data/profile';
 
 const schema = z.object({
-  senderName: z.string().min(2, 'Minimum 2 caractères').max(100),
-  subject: z.string().min(5, 'Minimum 5 caractères').max(150),
-  message: z.string().min(20, 'Minimum 20 caractères').max(2000),
+  senderName: z.string().trim().min(2).max(100),
+  subject: z.string().trim().min(5).max(150),
+  message: z.string().trim().min(20).max(2000),
 });
 
-type FormErrors = Partial<Record<keyof ContactFormData, string>>;
+type FormErrors = Partial<Record<keyof ContactFormData, true>>;
+
+const FIELDS = ['senderName', 'subject', 'message'] as const;
+const FOCUSABLE = 'a[href], button:not(:disabled), input, textarea, summary';
 
 interface ContactModalProps {
   readonly isOpen: boolean;
@@ -19,7 +22,6 @@ interface ContactModalProps {
 }
 
 type Status = 'idle' | 'ready';
-type Tab = 'github' | 'whatsapp';
 
 function inferLabels(form: ContactFormData): string[] {
   const combined = (form.subject + ' ' + form.message).toLowerCase();
@@ -34,6 +36,23 @@ function inferLabels(form: ContactFormData): string[] {
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
+function keepFocusInside(event: KeyboardEvent, box: HTMLElement | null): void {
+  const targets = [...(box?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter(
+    (element) => !element.closest('details:not([open]) > :not(summary)')
+  );
+  const first = targets[0];
+  const last = targets[targets.length - 1];
+  const active = document.activeElement;
+  const outside = !box?.contains(active);
+  if (event.shiftKey && (outside || active === first || active === box)) {
+    event.preventDefault();
+    last?.focus();
+  } else if (!event.shiftKey && (outside || active === last)) {
+    event.preventDefault();
+    first?.focus();
+  }
+}
+
 interface SuccessViewProps {
   readonly issueUrl: string;
   readonly onClose: () => void;
@@ -46,7 +65,9 @@ function SuccessView({ issueUrl, onClose }: SuccessViewProps) {
       <div className="modal__success-icon" aria-hidden="true">
         <i className="bi bi-box-arrow-up-right" />
       </div>
-      <h3 role="status">{t('modal.success.title')}</h3>
+      <h2 id="modal-title" role="status">
+        {t('modal.success.title')}
+      </h2>
       <p>{t('modal.success.body')}</p>
       <a href={issueUrl} target="_blank" rel="noopener noreferrer" className="btn btn--primary btn--lg">
         <i className="bi bi-github" />
@@ -59,35 +80,56 @@ function SuccessView({ issueUrl, onClose }: SuccessViewProps) {
   );
 }
 
-interface WhatsappTabProps {
-  readonly lang: string;
-}
-
-function WhatsappTab({ lang }: WhatsappTabProps) {
+function PrivateContact({ lang }: { readonly lang: 'fr' | 'en' }) {
   const { t } = useTranslation();
-  const href =
-    'https://wa.me/' +
-    CONTACT_CONFIG.whatsapp.replace(/\D/g, '') +
-    '?text=' +
-    encodeURIComponent(CONTACT_CONFIG.whatsappPrefill(lang));
+  const whatsapp = CONTACT_CONFIG.whatsapp.replace(/\D/g, '');
   return (
-    <div className="modal__whatsapp">
-      <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn--primary btn--lg btn--whatsapp">
-        <i className="bi bi-whatsapp" /> {t('modal.whatsappCta')}
+    <div className="modal__private">
+      <a
+        href={getProfile(lang).profileUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn btn--primary"
+        aria-label={`${t('modal.linkedin')} — ${t('hero.newTab')}`}
+      >
+        <i className="bi bi-linkedin" aria-hidden="true" /> {t('modal.linkedin')}
       </a>
+      {whatsapp && (
+        <a
+          href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(CONTACT_CONFIG.whatsappPrefill(lang))}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn--whatsapp"
+        >
+          <i className="bi bi-whatsapp" aria-hidden="true" /> {t('modal.whatsappCta')}
+        </a>
+      )}
     </div>
   );
+}
+
+function FieldError({ field, errors }: { readonly field: keyof ContactFormData; readonly errors: FormErrors }) {
+  const { t } = useTranslation();
+  if (!errors[field]) return null;
+  return (
+    <span id={`${field}-error`} className="form-field__error">
+      {t(`modal.errors.${field}`)}
+    </span>
+  );
+}
+
+function errorProps(field: keyof ContactFormData, errors: FormErrors) {
+  return errors[field] ? { 'aria-invalid': true, 'aria-describedby': `${field}-error` } : {};
 }
 
 interface GithubFormProps {
   readonly form: ContactFormData;
   readonly errors: FormErrors;
-  readonly firstInputRef: React.RefObject<HTMLInputElement | null>;
   readonly onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   readonly onSubmit: (e: React.FormEvent) => void;
 }
 
-function GithubForm({ form, errors, firstInputRef, onChange, onSubmit }: GithubFormProps) {
+function GithubForm({ form, errors, onChange, onSubmit }: GithubFormProps) {
   const { t } = useTranslation();
   return (
     <form className="modal__form" onSubmit={onSubmit} noValidate>
@@ -96,8 +138,8 @@ function GithubForm({ form, errors, firstInputRef, onChange, onSubmit }: GithubF
           {t('modal.name.label')}
         </label>
         <input
-          ref={firstInputRef}
           id="senderName"
+          {...errorProps('senderName', errors)}
           name="senderName"
           type="text"
           className={'form-field__input' + (errors.senderName ? ' form-field__input--error' : '')}
@@ -106,7 +148,7 @@ function GithubForm({ form, errors, firstInputRef, onChange, onSubmit }: GithubF
           onChange={onChange}
           autoComplete="name"
         />
-        {errors.senderName && <span className="form-field__error">{errors.senderName}</span>}
+        <FieldError field="senderName" errors={errors} />
       </div>
 
       <div className="form-field">
@@ -115,6 +157,7 @@ function GithubForm({ form, errors, firstInputRef, onChange, onSubmit }: GithubF
         </label>
         <input
           id="subject"
+          {...errorProps('subject', errors)}
           name="subject"
           type="text"
           className={'form-field__input' + (errors.subject ? ' form-field__input--error' : '')}
@@ -122,7 +165,7 @@ function GithubForm({ form, errors, firstInputRef, onChange, onSubmit }: GithubF
           value={form.subject}
           onChange={onChange}
         />
-        {errors.subject && <span className="form-field__error">{errors.subject}</span>}
+        <FieldError field="subject" errors={errors} />
       </div>
 
       <div className="form-field">
@@ -131,51 +174,26 @@ function GithubForm({ form, errors, firstInputRef, onChange, onSubmit }: GithubF
         </label>
         <textarea
           id="message"
+          {...errorProps('message', errors)}
           name="message"
           rows={5}
+          maxLength={2000}
           className={'form-field__input form-field__textarea' + (errors.message ? ' form-field__input--error' : '')}
           placeholder={t('modal.message.placeholder')}
           value={form.message}
           onChange={onChange}
         />
         <div className="form-field__footer">
-          {errors.message && <span className="form-field__error">{errors.message}</span>}
+          <FieldError field="message" errors={errors} />
           <span className="form-field__count">{form.message.length}/2000</span>
         </div>
       </div>
 
       <button type="submit" className="btn btn--primary btn--full">
-        <i className="bi bi-github" />
+        <i className="bi bi-github" aria-hidden="true" />
         {t('modal.submit')}
       </button>
     </form>
-  );
-}
-
-interface ModalTabsProps {
-  readonly tab: Tab;
-  readonly hasWhatsapp: boolean;
-  readonly onTabChange: (tab: Tab) => void;
-}
-
-function ModalTabs({ tab, hasWhatsapp, onTabChange }: ModalTabsProps) {
-  const { t } = useTranslation();
-  if (!hasWhatsapp) return null;
-  return (
-    <div className="modal__tabs">
-      <button
-        className={'modal__tab' + (tab === 'github' ? ' modal__tab--active' : '')}
-        onClick={() => onTabChange('github')}
-      >
-        <i className="bi bi-github" /> {t('modal.tabGithub')}
-      </button>
-      <button
-        className={'modal__tab' + (tab === 'whatsapp' ? ' modal__tab--active' : '')}
-        onClick={() => onTabChange('whatsapp')}
-      >
-        <i className="bi bi-whatsapp" /> {t('modal.tabWhatsapp')}
-      </button>
-    </div>
   );
 }
 
@@ -184,8 +202,6 @@ function ModalTabs({ tab, hasWhatsapp, onTabChange }: ModalTabsProps) {
 export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith('en') ? 'en' : 'fr';
-  const hasWhatsapp = Boolean(CONTACT_CONFIG.whatsapp);
-  const [tab, setTab] = useState<Tab>('github');
   const [form, setForm] = useState<ContactFormData>({
     senderName: '',
     subject: '',
@@ -194,22 +210,29 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<Status>('idle');
   const [issueUrl, setIssueUrl] = useState<string | null>(null);
-  const firstInputRef = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
-  // Focus trap + keyboard close
+  // The keyboard stays in the dialog, then goes back to the button that opened it.
   useEffect(() => {
     if (!isOpen) return;
-    firstInputRef.current?.focus();
+    const opener = document.activeElement as HTMLElement | null;
+    boxRef.current?.focus();
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
+      if (e.key === 'Tab') keepFocusInside(e, boxRef.current);
     };
     document.addEventListener('keydown', handleKey);
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', handleKey);
       document.body.style.overflow = '';
+      opener?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const validate = (): boolean => {
     const result = schema.safeParse(form);
@@ -219,10 +242,11 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
     }
     const errs: FormErrors = {};
     result.error.issues.forEach((issue) => {
-      const field = issue.path[0] as keyof ContactFormData;
-      errs[field] = issue.message;
+      errs[issue.path[0] as keyof ContactFormData] = true;
     });
     setErrors(errs);
+    const firstWrong = FIELDS.find((field) => errs[field]);
+    if (firstWrong) document.getElementById(firstWrong)?.focus();
     return false;
   };
 
@@ -259,10 +283,10 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
   const handleClose = () => {
     onClose();
-    // Reset after animation completes
+    // An unfinished message is kept for the next opening; one handed over to GitHub is cleared.
+    if (status !== 'ready') return;
     setTimeout(() => {
       setForm({ senderName: '', subject: '', message: '' });
-      setErrors({});
       setStatus('idle');
       setIssueUrl(null);
     }, 300);
@@ -294,14 +318,16 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
           >
             {/* Animated box */}
             <motion.div
+              ref={boxRef}
+              tabIndex={-1}
               className="modal__box"
               initial={{ y: 40, scale: 0.97 }}
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 40, scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 320, damping: 28 }}
             >
-              <button className="modal__close" onClick={handleClose} aria-label="Fermer">
-                <i className="bi bi-x-lg" />
+              <button className="modal__close" onClick={handleClose} aria-label={t('a11y.close')}>
+                <i className="bi bi-x-lg" aria-hidden="true" />
               </button>
 
               {status === 'ready' && issueUrl ? (
@@ -312,23 +338,16 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                     <h2 id="modal-title" className="modal__title">
                       <span className="gradient-text">{t('modal.title')}</span>
                     </h2>
-                    <ModalTabs tab={tab} hasWhatsapp={hasWhatsapp} onTabChange={setTab} />
-                    <p className="modal__subtitle">
-                      {t(tab === 'whatsapp' ? 'modal.subtitleWhatsapp' : 'modal.subtitleGithub')}
-                    </p>
+                    <p className="modal__subtitle">{t('modal.subtitle')}</p>
                   </div>
 
-                  {tab === 'whatsapp' ? (
-                    <WhatsappTab lang={lang} />
-                  ) : (
-                    <GithubForm
-                      form={form}
-                      errors={errors}
-                      firstInputRef={firstInputRef}
-                      onChange={handleChange}
-                      onSubmit={handleSubmit}
-                    />
-                  )}
+                  <PrivateContact lang={lang} />
+
+                  <details className="modal__public">
+                    <summary>{t('modal.publicTitle')}</summary>
+                    <p>{t('modal.publicNote')}</p>
+                    <GithubForm form={form} errors={errors} onChange={handleChange} onSubmit={handleSubmit} />
+                  </details>
                 </>
               )}
             </motion.div>

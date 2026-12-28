@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { scrollToElement } from '@/utils/motionPreference';
 import cvData from '../../../cv.json';
 
 interface TerminalLine {
@@ -127,7 +128,7 @@ export function TerminalEasterEgg() {
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    scrollToElement(bottomRef.current);
   }, [lines]);
 
   const runCommand = useCallback(

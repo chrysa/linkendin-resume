@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { setReducedMotion } from '@/utils/motionPreference';
 
 interface A11yPrefs {
   fontSize: number; // -2 to +4 (step of 1 = +2px)
@@ -39,9 +40,11 @@ function applyPrefs(prefs: A11yPrefs) {
 
   // Dyslexia font
   root.dataset.dyslexia = prefs.dyslexiaFont ? 'true' : '';
+  if (prefs.dyslexiaFont) void import('@/styles/dyslexia'); // loaded only when chosen
 
   // Reduced motion
   root.dataset.reducedMotion = prefs.reducedMotion ? 'true' : '';
+  setReducedMotion(prefs.reducedMotion);
 }
 
 export function AccessibilityPanel() {
@@ -134,6 +137,7 @@ export function AccessibilityPanel() {
             {/* High contrast */}
             <label className="a11y-toggle">
               <input
+                className="a11y-toggle__input"
                 type="checkbox"
                 checked={prefs.highContrast}
                 onChange={(e) => update({ highContrast: e.target.checked })}
@@ -146,6 +150,7 @@ export function AccessibilityPanel() {
             {/* Dyslexia font */}
             <label className="a11y-toggle">
               <input
+                className="a11y-toggle__input"
                 type="checkbox"
                 checked={prefs.dyslexiaFont}
                 onChange={(e) => update({ dyslexiaFont: e.target.checked })}
@@ -158,6 +163,7 @@ export function AccessibilityPanel() {
             {/* Reduced motion */}
             <label className="a11y-toggle">
               <input
+                className="a11y-toggle__input"
                 type="checkbox"
                 checked={prefs.reducedMotion}
                 onChange={(e) => update({ reducedMotion: e.target.checked })}

@@ -10,8 +10,15 @@ const makeElement = (tag: string) => {
   return C;
 };
 
+// One component per tag: a new one at each render would remount the dialog and drop the focus.
+const elements = new Map<string, ReturnType<typeof makeElement>>();
+const elementFor = (tag: string) => {
+  if (!elements.has(tag)) elements.set(tag, makeElement(tag));
+  return elements.get(tag);
+};
+
 vi.mock('framer-motion', () => ({
-  motion: new Proxy({}, { get: (_t, tag: string) => makeElement(tag) }),
+  motion: new Proxy({}, { get: (_t, tag: string) => elementFor(tag) }),
   AnimatePresence: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
   useScroll: () => ({ scrollYProgress: { get: () => 0 } }),
   useSpring: (v: unknown) => v,
@@ -30,6 +37,7 @@ vi.mock('react-i18next', () => ({
 
 // ── data/profile mock ──────────────────────────────────────────────────────
 vi.mock('@/data/profile', () => ({
+  getProfile: () => ({ profileUrl: 'https://www.linkedin.com/in/demo/' }),
   GITHUB_CONFIG: { owner: 'test-owner', repo: 'test-repo' },
   CONTACT_CONFIG: {
     whatsapp: '+33600000000',
@@ -81,37 +89,57 @@ describe('ContactModal', () => {
   it('calls onClose when close button is clicked', () => {
     const onClose = vi.fn();
     render(<ContactModal isOpen={true} onClose={onClose} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'a11y.close' }));
     // after close button: onClose fires + deferred reset
     expect(onClose).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(400);
   });
 
-  it('shows both tabs when whatsapp is configured', () => {
+  it('offers private contact first, and says that GitHub is public', () => {
     render(<ContactModal isOpen={true} onClose={noop} />);
-    expect(screen.getByText('modal.tabGithub')).toBeTruthy();
-    expect(screen.getByText('modal.tabWhatsapp')).toBeTruthy();
+    const links = screen.getAllByRole('link');
+    expect(links[0].getAttribute('href')).toBe('https://www.linkedin.com/in/demo/');
+    expect(links[1].getAttribute('href')).toContain('https://wa.me/33600000000?text=');
+    expect(getForm().closest('details')?.open).toBe(false);
+    expect(screen.getByText('modal.publicNote')).toBeTruthy();
   });
 
-  it('switches to whatsapp tab on click', () => {
+  it('ties each error to its field and moves to the first one', () => {
     render(<ContactModal isOpen={true} onClose={noop} />);
-    fireEvent.click(screen.getByText('modal.tabWhatsapp'));
-    expect(screen.getByText('modal.whatsappCta')).toBeTruthy();
+    fireEvent.submit(getForm());
+    const name = screen.getByLabelText('modal.name.label');
+    expect(name.getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById(name.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
+      'modal.errors.senderName'
+    );
+    expect(document.activeElement).toBe(name);
   });
 
-  it('switches back to github tab after whatsapp', () => {
-    render(<ContactModal isOpen={true} onClose={noop} />);
-    fireEvent.click(screen.getByText('modal.tabWhatsapp'));
-    fireEvent.click(screen.getByText('modal.tabGithub'));
-    // form should be visible again
-    expect(getForm()).toBeTruthy();
+  it('keeps an unfinished message when closed by mistake', () => {
+    const { rerender } = render(<ContactModal isOpen={true} onClose={noop} />);
+    fireEvent.change(screen.getByLabelText('modal.subject.label'), { target: { name: 'subject', value: 'Brouillon' } });
+    fireEvent.click(screen.getByTestId('modal-backdrop'));
+    act(() => vi.advanceTimersByTime(400));
+    rerender(<ContactModal isOpen={false} onClose={noop} />);
+    rerender(<ContactModal isOpen={true} onClose={noop} />);
+    expect((screen.getByLabelText('modal.subject.label') as HTMLInputElement).value).toBe('Brouillon');
+  });
+
+  it('gives the focus back to the button that opened it', () => {
+    const opener = document.body.appendChild(document.createElement('button'));
+    opener.focus();
+    const { rerender } = render(<ContactModal isOpen={true} onClose={noop} />);
+    expect(document.activeElement).not.toBe(opener);
+    rerender(<ContactModal isOpen={false} onClose={noop} />);
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
   });
 
   it('shows validation errors on empty submit', () => {
     render(<ContactModal isOpen={true} onClose={noop} />);
     fireEvent.submit(getForm());
     // errors should appear (schema requires min lengths)
-    expect(screen.getAllByText(/Minimum \d+ caractères/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^modal\.errors\./)).toHaveLength(3);
   });
 
   it('clears field error on input change', () => {

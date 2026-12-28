@@ -25,6 +25,9 @@
   .navbar__links {
     display: none;
   }
+  .navbar__menu {
+    display: block;
+  }
 }
 
 /* Mobile (≤ 600px) */
@@ -74,6 +77,18 @@
   .modal {
     padding: var(--space-xl) var(--space-lg);
     max-height: 95dvh;
+  }
+
+  /* The floating button already offers Contact; printing is a desktop need. */
+  .navbar__controls .btn,
+  .navbar__controls .ctrl-btn--print {
+    display: none;
+  }
+  .navbar {
+    padding-inline: var(--space-md);
+  }
+  .navbar__inner {
+    gap: var(--space-md);
   }
 
   .contact-section__cta {

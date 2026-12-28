@@ -10,7 +10,6 @@ import { EducationSection } from '@/components/cv/EducationSection';
 import { ContactSection } from '@/components/cv/ContactSection';
 import { ContactModal } from '@/components/contact/ContactModal';
 import { ScrollProgress } from '@/components/ui/ScrollProgress';
-import { CustomCursor } from '@/components/ui/CustomCursor';
 import { FloatingCTA } from '@/components/ui/FloatingCTA';
 import { AccessibilityPanel } from '@/components/ui/AccessibilityPanel';
 import { TerminalEasterEgg } from '@/components/ui/TerminalEasterEgg';
@@ -29,7 +28,6 @@ export function CVPage() {
     <>
       <DemoBanner />
       <ScrollProgress />
-      <CustomCursor />
       <Navbar onContactClick={openModal} />
       <CommandPalette onContactClick={openModal} />
       <TerminalEasterEgg />

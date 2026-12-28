@@ -129,6 +129,61 @@ main > .section > .container .section__label::before {
   gap: var(--space-xl);
   flex: 1;
 }
+.navbar__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-left: auto;
+}
+
+/* Small outlined buttons: language, print */
+.ctrl-btn {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.6rem;
+  color: var(--clr-text);
+  background: transparent;
+  border: 1px solid var(--clr-text-3);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ctrl-btn:hover {
+  border-color: var(--clr-accent-1);
+  color: var(--clr-accent-text);
+}
+
+/* Narrow screens: the same links behind one button */
+.navbar__menu {
+  display: none;
+  position: relative;
+  margin-right: auto;
+}
+.navbar__menu summary {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-sm);
+  color: var(--clr-text);
+  font-size: 0.88rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.navbar__menu ul {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  min-width: 12rem;
+  padding: 0.5rem;
+  background: var(--clr-bg-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+}
+.navbar__menu .navbar__link {
+  display: block;
+  padding: 0.75rem;
+}
+
 /* Editorial nav link: Inter, normal case, amber thin underline on active/hover */
 .navbar__link {
   font-size: 0.88rem;
@@ -732,7 +787,7 @@ main > .section > .container .section__label::before {
   font-weight: 700;
 }
 .contact-section__sub {
-  color: var(--clr-text-2);
+  color: var(--clr-text);
   font-size: 1rem;
   line-height: 1.75;
   margin-bottom: var(--space-xl);

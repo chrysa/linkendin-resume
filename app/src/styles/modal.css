@@ -2,7 +2,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 600;
   background: rgba(0, 0, 0, 0.75);
 }
 
@@ -12,7 +12,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 201;
+  z-index: 601;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,14 +88,13 @@
 /* Editorial input: soft radius, 1px hairline */
 .form-field__input {
   background: var(--clr-bg-2);
-  border: 1px solid var(--clr-border);
+  border: 1px solid var(--clr-text-3);
   border-radius: var(--radius-md);
   padding: 0.7rem 1rem;
   color: var(--clr-text);
   font-size: 0.95rem;
   font-family: var(--font-sans);
   transition: var(--transition);
-  outline: none;
   resize: none;
 }
 .form-field__input:focus {
@@ -103,7 +102,7 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--clr-accent-1) 20%, transparent);
 }
 .form-field__input--error {
-  border-color: #ef4444;
+  border-color: var(--danger);
 }
 .form-field__input--error:focus {
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
@@ -120,7 +119,7 @@
 }
 .form-field__error {
   font-size: 0.78rem;
-  color: #ef4444;
+  color: var(--danger);
 }
 .form-field__count {
   font-size: 0.75rem;
@@ -142,7 +141,7 @@
   font-size: 3rem;
 }
 /* Editorial success heading: serif */
-.modal__success h3 {
+.modal__success h2 {
   font-size: 1.5rem;
   font-weight: 700;
   font-family: var(--font-display);
@@ -162,63 +161,35 @@
   color: var(--clr-text);
 }
 
-/* ─── Tabs (GitHub / WhatsApp) ──────────────────────────────────────────── */
-/* Editorial tabs: soft rounded track, 1px hairline */
-.modal__tabs {
+/* ─── Private contact, before the public one ────────────────────────────── */
+.modal__private {
   display: flex;
-  gap: 0.5rem;
-  margin: var(--space-lg) 0 var(--space-md);
-  background: var(--clr-bg-2);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  padding: 0.3rem;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
 }
-
-/* Editorial tab: soft radius, normal case, Inter */
-.modal__tab {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--clr-text-2);
-  font-family: var(--font-sans);
-  transition: var(--transition);
+.modal__public {
+  border-top: 1px solid var(--clr-border);
+  padding-top: var(--space-lg);
 }
-.modal__tab:hover {
+.modal__public summary {
+  min-height: 2.75rem;
+  display: list-item;
+  align-content: center;
   color: var(--clr-text);
-  background: var(--clr-bg-card-hover);
+  cursor: pointer;
 }
-/* Active tab: surface + amber text, NOT a full amber fill */
-.modal__tab--active {
-  background: var(--clr-bg-card);
-  color: var(--clr-accent-text);
-  font-weight: 600;
-  box-shadow: var(--shadow-card);
-}
-.modal__tab--active:hover {
-  background: var(--clr-bg-card);
-  color: var(--clr-accent-text);
-}
-
-/* ─── WhatsApp panel ────────────────────────────────────────────────────── */
-.modal__whatsapp {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 160px;
-  padding: var(--space-xl) 0;
+.modal__public p {
+  color: var(--clr-text-2);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0 0 var(--space-lg);
 }
 
 /* WhatsApp button: green fill (brand color); given a soft radius in Editorial */
 .btn--whatsapp {
   background: #25d366;
-  color: #fff;
+  color: #0e0e10;
   gap: 0.6rem;
   border-radius: var(--radius-md);
   border-color: transparent;

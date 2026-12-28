@@ -49,9 +49,8 @@ The goal: apply **Cialdini's persuasion principles** (authority, social proof, r
 | **Command palette** (⌘K / Ctrl+K) | VS Code-style palette — navigate sections, toggle theme, switch language, print PDF |
 | **Accessibility panel** | Floating panel: font size (+/−4 steps), high contrast, dyslexia font, reduced motion — persisted per visitor |
 | **AI Ask Me widget** | Chat button that answers questions about experience, skills, availability using `cv.json` as knowledge base |
-| **Role glitch cycling** | Hero headline fades/glitches every 5 s — subtle animation that draws attention |
 | **Print / PDF mode** | `@media print` hides all interactive chrome, clean A4 layout for `window.print()` |
-| **Live GitHub repos** | `useGitHubRepos` hook fetches public repos + skeleton loading + GitHub contribution graph |
+| **Live GitHub repos** | `useGitHubRepos` hook fetches public repos + skeleton loading |
 | **Smart contact labels** | Regex analysis of the contact message → auto-applies `freelance`, `job-offer`, `collaboration`, `bug`, `question` labels to the GitHub issue |
 | **Multi-profile URLs** | `/?profile=backend` filters skills/experience/projects for a targeted recruiter send |
 
@@ -228,18 +227,17 @@ app/src/
 │   └── profiles.ts         ← Multi-profile map (default/freelance/backend/fullstack)
 ├── components/
 │   ├── cv/
-│   │   ├── Hero.tsx              Hero + glitch headline + GitHub/lang buttons
+│   │   ├── Hero.tsx              Hero + GitHub/lang buttons
 │   │   ├── ImpactMetrics.tsx     Animated countUp metrics
 │   │   ├── ExperienceTimeline.tsx
 │   │   ├── SkillsCloud.tsx       Filterable skill cloud
-│   │   ├── ProjectsGrid.tsx      Static cards + live GitHub repos + contribution graph
+│   │   ├── ProjectsGrid.tsx      Static cards + live GitHub repos
 │   │   ├── EducationSection.tsx
 │   │   ├── ContactSection.tsx    Final CTA
 │   │   └── Navbar.tsx            Sticky, lang + theme + print button
 │   ├── contact/
-│   │   └── ContactModal.tsx      GitHub Issues (smart labels) / WhatsApp
+│   │   └── ContactModal.tsx      LinkedIn / WhatsApp, then public GitHub issue
 │   └── ui/
-│       ├── CustomCursor.tsx      Custom dot cursor (desktop only)
 │       ├── ScrollProgress.tsx    Top progress bar
 │       ├── FloatingCTA.tsx       Floating contact button (after 70% scroll)
 │       ├── ThemeToggle.tsx
@@ -262,7 +260,7 @@ app/src/
     ├── components.css            Buttons + all new components CSS
     ├── sections.css              Per-section styles
     ├── modal.css
-    ├── animations.css            Cursor, progress bar, floating CTA
+    ├── animations.css            Progress bar, floating CTA
     └── responsive.css            Breakpoints
 ```
 
@@ -275,7 +273,7 @@ make dev            # Dev server (port 3000)
 make build-prod     # Production build
 make lint           # ESLint
 make typecheck     # TypeScript check
-make test           # Unit tests (Vitest) — 116 tests
+make test           # Unit tests (Vitest)
 make test-coverage  # Coverage report
 make ci             # All CI checks locally
 make watch          # Dev container with hot-reload
@@ -286,7 +284,7 @@ make help           # List all commands
 
 ## Persuasion / UX principles applied
 
-- **Authority** — visible impact numbers, well-known company logos, live GitHub contribution graph
+- **Authority** — visible impact numbers, well-known company logos
 - **Social proof** — GitHub projects with stars, public repos count
 - **Scarcity** — dynamic "Available from X" badge in hero
 - **Reciprocity** — open source projects accessible directly

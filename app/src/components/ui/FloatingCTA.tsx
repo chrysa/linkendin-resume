@@ -17,6 +17,7 @@ export function FloatingCTA({ onContactClick }: { readonly onContactClick: () =>
       {visible && (
         <motion.button
           className="floating-cta"
+          aria-label={t('nav.contact')}
           onClick={onContactClick}
           initial={{ opacity: 0, scale: 0.7, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -25,7 +26,7 @@ export function FloatingCTA({ onContactClick }: { readonly onContactClick: () =>
           whileTap={{ scale: 0.94 }}
           transition={{ type: 'spring', stiffness: 380, damping: 26 }}
         >
-          <i className="bi bi-chat-dots-fill" />
+          <i className="bi bi-chat-dots-fill" aria-hidden="true" />
           <span>{t('nav.contact')}</span>
         </motion.button>
       )}
