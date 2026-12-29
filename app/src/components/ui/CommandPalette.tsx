@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { scrollToElement } from '@/utils/motionPreference';
 
 interface PaletteAction {
   id: string;
@@ -32,7 +33,7 @@ export function CommandPalette({ onContactClick }: CommandPaletteProps) {
         label: t('nav.impact'),
         icon: 'bi-bar-chart-line',
         group: t('palette.groupNav'),
-        action: () => document.getElementById('impact')?.scrollIntoView({ behavior: 'smooth' }),
+        action: () => scrollToElement(document.getElementById('impact')),
         keywords: 'metrics chiffres impact',
       },
       {
@@ -40,7 +41,7 @@ export function CommandPalette({ onContactClick }: CommandPaletteProps) {
         label: t('nav.experiences'),
         icon: 'bi-briefcase',
         group: t('palette.groupNav'),
-        action: () => document.getElementById('experiences')?.scrollIntoView({ behavior: 'smooth' }),
+        action: () => scrollToElement(document.getElementById('experiences')),
         keywords: 'work job career parcours',
       },
       {
@@ -48,7 +49,7 @@ export function CommandPalette({ onContactClick }: CommandPaletteProps) {
         label: t('nav.stack'),
         icon: 'bi-cpu',
         group: t('palette.groupNav'),
-        action: () => document.getElementById('stack')?.scrollIntoView({ behavior: 'smooth' }),
+        action: () => scrollToElement(document.getElementById('stack')),
         keywords: 'skills competences tech',
       },
       {
@@ -56,7 +57,7 @@ export function CommandPalette({ onContactClick }: CommandPaletteProps) {
         label: t('nav.projects'),
         icon: 'bi-grid',
         group: t('palette.groupNav'),
-        action: () => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }),
+        action: () => scrollToElement(document.getElementById('projects')),
         keywords: 'projets portfolio github',
       },
       {
@@ -64,7 +65,7 @@ export function CommandPalette({ onContactClick }: CommandPaletteProps) {
         label: t('nav.education'),
         icon: 'bi-mortarboard',
         group: t('palette.groupNav'),
-        action: () => document.getElementById('education')?.scrollIntoView({ behavior: 'smooth' }),
+        action: () => scrollToElement(document.getElementById('education')),
         keywords: 'formation ecole school',
       },
       // Actions

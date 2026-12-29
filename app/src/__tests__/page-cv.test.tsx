@@ -83,9 +83,6 @@ vi.mock('@/components/cv/ContactSection', () => ({
 vi.mock('@/components/ui/ScrollProgress', () => ({
   ScrollProgress: () => React.createElement('div', { 'data-testid': 'scroll-progress' }),
 }));
-vi.mock('@/components/ui/CustomCursor', () => ({
-  CustomCursor: () => React.createElement('div', { 'data-testid': 'custom-cursor' }),
-}));
 vi.mock('@/components/ui/FloatingCTA', () => ({
   FloatingCTA: ({ onContactClick }: { onContactClick: () => void }) =>
     React.createElement('button', { 'data-testid': 'floating-cta', onClick: onContactClick }, 'CTA'),

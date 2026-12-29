@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { getProfile } from '@/data/profile';
+import { scrollToElement } from '@/utils/motionPreference';
 
 export function Navbar({ onContactClick }: { onContactClick: () => void }) {
   const { t, i18n } = useTranslation();
@@ -20,7 +21,25 @@ export function Navbar({ onContactClick }: { onContactClick: () => void }) {
 
   const handleAnchor = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    scrollToElement(document.getElementById(id));
+  };
+
+  const links = navKeys.map((key) => (
+    <li key={key}>
+      <a href={'#' + key} className="navbar__link" onClick={(e) => handleAnchor(e, key)} data-hover="true">
+        {t('nav.' + key)}
+      </a>
+    </li>
+  ));
+
+  const closeMenuOnChoice = (e: React.MouseEvent<HTMLDetailsElement>) => {
+    if ((e.target as HTMLElement).closest('a')) e.currentTarget.open = false;
+  };
+
+  const closeMenuOnEscape = (e: React.KeyboardEvent<HTMLDetailsElement>) => {
+    if (e.key !== 'Escape' || !e.currentTarget.open) return;
+    e.currentTarget.open = false;
+    e.currentTarget.querySelector('summary')?.focus();
   };
 
   const switchLang = () => i18n.changeLanguage(lang === 'fr' ? 'en' : 'fr');
@@ -41,21 +60,11 @@ export function Navbar({ onContactClick }: { onContactClick: () => void }) {
             <span className="navbar__logo gradient-text" aria-label={`@${profile.firstName.toLowerCase()} — accueil`}>
               @{profile.firstName.toLowerCase()}
             </span>
-            <ul className="navbar__links">
-              {navKeys.map((key) => (
-                <li key={key}>
-                  <a
-                    href={'#' + key}
-                    className="navbar__link"
-                    onClick={(e) => handleAnchor(e, key)}
-                    data-hover="true"
-                    aria-label={t('nav.' + key) as string}
-                  >
-                    {t('nav.' + key)}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <ul className="navbar__links">{links}</ul>
+            <details className="navbar__menu" onClick={closeMenuOnChoice} onKeyDown={closeMenuOnEscape}>
+              <summary>{t('nav.sections')}</summary>
+              <ul>{links}</ul>
+            </details>
             <div className="navbar__controls">
               <button
                 className="ctrl-btn"
@@ -68,7 +77,7 @@ export function Navbar({ onContactClick }: { onContactClick: () => void }) {
                 {lang === 'fr' ? 'EN' : 'FR'}
               </button>
               <button
-                className="ctrl-btn"
+                className="ctrl-btn ctrl-btn--print"
                 onClick={() => globalThis.print()}
                 data-hover="true"
                 aria-label={lang === 'fr' ? 'Télécharger en PDF' : 'Download as PDF'}

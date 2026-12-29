@@ -69,38 +69,37 @@ the switch to the logbook theme, and the brief calls itself a proposal.
 - **Component states:** global `:focus-visible` outline in the accent
   ([globals.css](app/src/styles/globals.css)); error style on invalid inputs.
 - **Action feedback:** contact success shows a `role="status"` panel with the issue link.
-- **Forms:** visible labels; Zod errors under the field; input kept. Messages are hard-coded
-  French and not linked with `aria-describedby` / `aria-invalid`.
+- **Forms:** visible labels; errors under the field, in the page language, linked to it; the
+  focus goes to the first one. An unfinished message is kept when the dialog closes.
 - **Data states:**
 
   | State | Where it appears | Behaviour |
   | ----- | ---------------- | --------- |
   | Loading | live GitHub repos | six skeleton cards ([ProjectsGrid.tsx](app/src/components/cv/ProjectsGrid.tsx)) |
   | Empty | live GitHub repos | the sub-section is hidden |
-  | Error | live GitHub repos | the sub-section is hidden silently; no message or retry |
+  | Error | live GitHub repos | a sentence and a link to GitHub |
   | Offline / unreachable | GitHub API | same as error; static content unaffected |
   | Stale / reconnect | — | not applicable: static content, one fetch on load |
 
 - **Demo mode:** fixtures replace the GitHub call and a banner says so
   ([DemoBanner.tsx](app/src/components/ui/DemoBanner.tsx)). **[implemented]**
-- **Motion:** sections fade in on scroll (`framer-motion`); hero headline cycles every 5 s with
-  a 400 ms glitch ([Hero.tsx](app/src/components/cv/Hero.tsx)). CSS honours
-  `prefers-reduced-motion` and the panel's `data-reduced-motion`; no `MotionConfig` or
-  `useReducedMotion` gates the JS-driven animations.
+- **Motion:** sections fade in on scroll (`framer-motion`); CSS and code-driven animations
+  honour `prefers-reduced-motion` and the panel's option
+  ([motionPreference.ts](app/src/utils/motionPreference.ts), `MotionConfig`).
 
 ## 7. Responsive and support conventions
 
 Breakpoints at 600 and 900 px; the rail collapses to a tick on mobile; `@media print` renders
-an A4 CV without interactive chrome. Custom cursor disabled on `hover: none` devices.
-**[implemented]** ([responsive.css](app/src/styles/responsive.css),
-[CustomCursor.tsx](app/src/components/ui/CustomCursor.tsx))
+an A4 CV without interactive chrome. Below
+900 px the section links move into a *Sections* menu. **[implemented]**
+([responsive.css](app/src/styles/responsive.css))
 
 ## 8. Accessibility
 
 - **Target:** WCAG 2.1 AA. Contrast ratios are recorded in [app/DESIGN.md](app/DESIGN.md); not
   re-measured here.
-- **Keyboard:** skip link ([app/index.html](app/index.html)); modal with focus trap and
-  Escape; palette and terminal close on Escape.
+- **Keyboard:** skip link ([app/index.html](app/index.html)); modal with focus trap,
+  Escape and focus return; palette and terminal close on Escape.
 - **Perception:** accessibility panel — font size, high contrast, dyslexia font, reduced motion,
   persisted in `localStorage` ([AccessibilityPanel.tsx](app/src/components/ui/AccessibilityPanel.tsx)).
 - **Assistive technology:** `html lang` follows the language
@@ -111,7 +110,7 @@ an A4 CV without interactive chrome. Custom cursor disabled on `hover: none` dev
 | Asset | Source or generator | Author | Licence and attribution | Permitted use | Formats and variants | Location |
 | ----- | ------------------- | ------ | ----------------------- | ------------- | -------------------- | -------- |
 | Spectral, Inter, JetBrains Mono | Google Fonts CSS link | type designers | unknown in repo (no licence file recorded) | web site | remote WOFF2, hotlinked | [app/index.html](app/index.html) |
-| OpenDyslexic | named in `tokens.css` only | — | unknown; not shipped | dyslexia mode | none: falls back to the system | — |
+| OpenDyslexic | `@fontsource/opendyslexic` | Abbie Gonzalez | OFL-1.1 (package metadata) | reading option, loaded only when chosen | WOFF2 | npm dependency |
 | Icons | `bootstrap-icons` (CSS font) | Bootstrap authors | MIT (`app/package-lock.json`) | UI icons | WOFF2 icon font | npm dependency |
 | Screenshots | captured from the site | project | repository [LICENSE](LICENSE) (MIT) | README | PNG | [docs/screenshots/](docs/screenshots/) |
 
@@ -128,14 +127,12 @@ an A4 CV without interactive chrome. Custom cursor disabled on `hover: none` dev
   | Date | Change | Checks run | Result | Not run, and why |
   | ---- | ------ | ---------- | ------ | ---------------- |
   | 2026-11-08 | contract written from the code | source review of `app/src` | gaps listed in §11 | no browser run: documentation-only change |
+  | 2026-12-28 | private contact first, motion, reading panel, narrow menu | browser scenarios with invented repositories; axe in dark, light, 390 and 320 px | see the pull request | real GitHub API: not used |
 
 ## 11. Open choices, known gaps and maintenance
 
-- **Known gaps (from the code, 2026-11-08):** GitHub repo error hidden silently; JS animations
-  not gated by reduced motion; contact errors hard-coded French and not announced; `/favicon.svg`
-  linked in `index.html` but absent from `app/public/`; fonts hotlinked from a third-party CDN;
-  OpenDyslexic not shipped; `react-toastify` declared but not mounted; README says
-  Framer Motion 12, `package.json` pins 14.
+- **Known gaps (2026-12-28):** fonts hotlinked from a third-party CDN; `react-toastify` declared
+  but not mounted; README says Framer Motion 12, `package.json` pins 14.
 - **Open choices [proposed]:** record the logbook theme in an ADR superseding D-0003, or bring
   the code back to D-0003; self-host fonts with recorded licences; add axe and a mobile viewport to the Playwright
   run.

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
+import { useEffect } from 'react';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { getProfile, getAvailability } from '@/data/profile';
 import { useProfile } from '@/contexts/ProfileContext';
 import { stagger, fadeUp } from '@/utils/animations';
+import { useReducedMotionPreference } from '@/utils/motionPreference';
 
 interface HeroProps {
   onContactClick: () => void;
@@ -14,44 +15,6 @@ const scaleInDelayed: Variants = {
   hidden: { opacity: 0, scale: 0.8 },
   show: { opacity: 1, scale: 1, transition: { delay: 0.1, type: 'spring' as const, stiffness: 120 } },
 };
-
-function GlitchHeadline({ text }: Readonly<{ text: string }>) {
-  const [glitching, setGlitching] = useState(false);
-  const [displayed, setDisplayed] = useState(text);
-
-  // Cycle every 5s with a 400ms glitch flash
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setGlitching(true);
-      setTimeout(() => {
-        setDisplayed(text);
-        setGlitching(false);
-      }, 400);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [text]);
-
-  // Update displayed when text prop changes (lang switch)
-  useEffect(() => {
-    setDisplayed(text);
-  }, [text]);
-
-  return (
-    <AnimatePresence mode="wait">
-      <motion.p
-        key={displayed}
-        className={`hero__headline${glitching ? ' hero__headline--glitch' : ''}`}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.25 }}
-        aria-live="polite"
-      >
-        {displayed}
-      </motion.p>
-    </AnimatePresence>
-  );
-}
 
 export function Hero({ onContactClick }: HeroProps) {
   const { t, i18n } = useTranslation();
@@ -77,14 +40,17 @@ export function Hero({ onContactClick }: HeroProps) {
   const orb2X = useTransform(smx, [-0.5, 0.5], [25, -25]);
   const orb2Y = useTransform(smy, [-0.5, 0.5], [20, -20]);
 
+  const still = useReducedMotionPreference();
+
   useEffect(() => {
+    if (still) return;
     const h = (e: MouseEvent) => {
       mx.set(e.clientX / window.innerWidth - 0.5);
       my.set(e.clientY / window.innerHeight - 0.5);
     };
     window.addEventListener('mousemove', h);
     return () => window.removeEventListener('mousemove', h);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [still]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section id="hero" data-testid="hero" className="hero">
@@ -128,7 +94,9 @@ export function Hero({ onContactClick }: HeroProps) {
             <motion.h1 className="hero__name" variants={fadeUp}>
               {profile.firstName} <span className="gradient-text">{profile.lastName}</span>
             </motion.h1>
-            <GlitchHeadline text={headline} />
+            <motion.p className="hero__headline" variants={fadeUp}>
+              {headline}
+            </motion.p>
             <motion.p className="hero__summary" variants={fadeUp}>
               {profile.summary}
             </motion.p>
@@ -173,8 +141,8 @@ export function Hero({ onContactClick }: HeroProps) {
 
         <motion.div
           className="hero__scroll"
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
+          animate={still ? undefined : { y: [0, 8, 0] }}
+          transition={still ? undefined : { repeat: Infinity, duration: 2 }}
           aria-hidden="true"
         >
           <i className="bi bi-chevron-double-down" aria-hidden="true" />

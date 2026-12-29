@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { getProjects, GITHUB_CONFIG } from '@/data/profile';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useGitHubRepos } from '@/hooks/useGitHubRepos';
+import { prefersReducedMotion } from '@/utils/motionPreference';
+import { formatRelative } from '@/utils/relativeDate';
 import type { Project } from '@/types';
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
@@ -17,6 +19,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   const sRotateY = useSpring(rotateY, { stiffness: 280, damping: 28 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (prefersReducedMotion()) return;
     const rect = e.currentTarget.getBoundingClientRect();
     rotateX.set(((e.clientY - rect.top) / rect.height - 0.5) * 14);
     rotateY.set(((rect.left + rect.width / 2 - e.clientX) / (rect.width / 2)) * 10);
@@ -87,20 +90,10 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   );
 }
 
-function formatRelative(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const days = Math.floor(diff / 86_400_000);
-  if (days === 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-  return `${Math.floor(months / 12)}y ago`;
-}
-
 function GitHubCard({ repo, index }: Readonly<{ repo: import('@/hooks/useGitHubRepos').GitHubRepo; index: number }>) {
   const ref = useRef<HTMLAnchorElement>(null);
   const inView = useInView(ref, { once: true, margin: '-40px' });
+  const { t, i18n } = useTranslation();
 
   const rotateX = useMotionValue(0);
   const rotateY = useMotionValue(0);
@@ -108,6 +101,7 @@ function GitHubCard({ repo, index }: Readonly<{ repo: import('@/hooks/useGitHubR
   const sRotateY = useSpring(rotateY, { stiffness: 280, damping: 28 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (prefersReducedMotion()) return;
     const r = e.currentTarget.getBoundingClientRect();
     rotateX.set(((e.clientY - r.top) / r.height - 0.5) * 14);
     rotateY.set(((r.left + r.width / 2 - e.clientX) / (r.width / 2)) * 10);
@@ -129,7 +123,7 @@ function GitHubCard({ repo, index }: Readonly<{ repo: import('@/hooks/useGitHubR
         rotateX.set(0);
         rotateY.set(0);
       }}
-      aria-label={`${repo.name} on GitHub (opens in new tab)`}
+      aria-label={t('sections.projects.githubLink', { title: repo.name })}
       data-hover="true"
     >
       <div className="project-card__header">
@@ -146,14 +140,14 @@ function GitHubCard({ repo, index }: Readonly<{ repo: import('@/hooks/useGitHubR
       {repo.description && <p className="project-card__desc">{repo.description}</p>}
       <div className="project-card__tags project-card__tags--push">
         {repo.language && <span className="tag">{repo.language}</span>}
-        {repo.topics.slice(0, 3).map((t) => (
-          <span key={t} className="tag">
-            {t}
+        {repo.topics.slice(0, 3).map((topic) => (
+          <span key={topic} className="tag">
+            {topic}
           </span>
         ))}
       </div>
       <div className="project-card__updated">
-        <i className="bi bi-clock" aria-hidden="true" /> {formatRelative(repo.pushed_at)}
+        <i className="bi bi-clock" aria-hidden="true" /> {formatRelative(repo.pushed_at, i18n.language)}
       </div>
     </motion.a>
   );
@@ -166,10 +160,7 @@ export function ProjectsGrid() {
   const lang = i18n.language.startsWith('en') ? 'en' : 'fr';
   const activeProfile = useProfile();
   const staticProjects = getProjects(lang, activeProfile.filter);
-  const { repos, loading } = useGitHubRepos({ owner: GITHUB_CONFIG.owner });
-
-  // GitHub contribution graph URL (ghchart service — public SVG embed)
-  const graphUrl = `https://ghchart.rshah.org/7c3aed/${GITHUB_CONFIG.owner}`;
+  const { repos, loading, error } = useGitHubRepos({ owner: GITHUB_CONFIG.owner });
 
   return (
     <section id="projects" data-testid="projects-grid" className="section" ref={ref}>
@@ -186,28 +177,21 @@ export function ProjectsGrid() {
           {t('sections.projects.title')}
         </motion.h2>
 
-        {/* Contribution graph */}
-        <motion.div
-          className="github-graph"
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 0.85, y: 0 } : {}}
-          transition={{ delay: 0.15 }}
-          aria-label={t('sections.projects.contributionGraph')}
-        >
-          <img
-            src={graphUrl}
-            alt={t('sections.projects.contributionGraph')}
-            className="github-graph__img"
-            loading="lazy"
-          />
-        </motion.div>
-
         {/* Static highlighted projects */}
         <div className="projects__grid projects__grid--spaced">
           {staticProjects.map((project, i) => (
             <ProjectCard key={project.title} project={project} index={i} />
           ))}
         </div>
+
+        {error && (
+          <p className="projects__error" role="status">
+            {t('sections.projects.loadError')}{' '}
+            <a href={`https://github.com/${GITHUB_CONFIG.owner}`} target="_blank" rel="noopener noreferrer">
+              {t('sections.projects.seeOnGithub')}
+            </a>
+          </p>
+        )}
 
         {/* Live GitHub repos */}
         {(loading || repos.length > 0) && (

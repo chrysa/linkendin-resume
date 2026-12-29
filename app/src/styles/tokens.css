@@ -59,7 +59,7 @@
 
   --clr-text: var(--fg);
   --clr-text-2: var(--muted);
-  --clr-text-3: #71717a;
+  --clr-text-3: #8e8e98; /* 5.4:1 on --surface */
 
   --clr-accent-text: var(--accent);
 
@@ -111,12 +111,12 @@
   --accent-ink: #ffffff; /* white ink on teal fill — 5.08:1 */
   --signal: #15803d;
   --warning: #b45309;
-  --danger: #dc2626;
+  --danger: #b91c1c;
   --shadow: 0 1px 0 rgb(0 0 0 / 0.12);
 
   /* Local aliases follow the semantic values automatically, except the few
      that need a light-specific literal. */
-  --clr-text-3: #71717a;
+  --clr-text-3: #5f5f69;
   --shadow-card: var(--shadow);
   --shadow-glow: var(--shadow);
 }

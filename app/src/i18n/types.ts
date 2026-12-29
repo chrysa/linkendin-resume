@@ -7,6 +7,7 @@ export interface Translations {
     education: string;
     contact: string;
     ariaLabel: string;
+    sections: string;
   };
   hero: {
     greeting: string;
@@ -38,7 +39,8 @@ export interface Translations {
       githubLink: string;
       demoLink: string;
       liveTitle: string;
-      contributionGraph: string;
+      loadError: string;
+      seeOnGithub: string;
     };
     education: { label: string; title: string };
     contact: {
@@ -52,10 +54,11 @@ export interface Translations {
   };
   modal: {
     title: string;
-    tabGithub: string;
-    tabWhatsapp: string;
-    subtitleGithub: string;
-    subtitleWhatsapp: string;
+    subtitle: string;
+    linkedin: string;
+    publicTitle: string;
+    publicNote: string;
+    errors: { senderName: string; subject: string; message: string };
     name: { label: string; placeholder: string };
     subject: { label: string; placeholder: string };
     message: { label: string; placeholder: string };
